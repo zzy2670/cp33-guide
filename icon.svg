@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#181b26"/>
+  <rect x="14" y="14" width="164" height="164" rx="30" fill="none" stroke="#6366f1" stroke-width="6"/>
+  <text x="96" y="88" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="800" font-size="44" fill="#ffffff">CP33</text>
+  <text x="96" y="132" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-weight="700" font-size="28" fill="#818cf8">DAY 2</text>
+</svg>

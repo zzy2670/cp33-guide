@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CP33打卡" />
+  <meta name="theme-color" content="#0f1117" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>CP33 DAY2 逛展打卡 & 行程</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-border: #262c3d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 14px 10px;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .progress-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      white-space: nowrap;
+    }
+    .main-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .main-tab {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+    .main-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #e0e7ff;
+      color: #1e1b4b;
+      border-color: #e0e7ff;
+    }
+    .type-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .type-btn {
+      flex: 1;
+      border: 1px solid var(--card-border);
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .type-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #c7d2fe;
+    }
+    main { padding: 12px 14px; }
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #a5b4fc;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    .card.priority { border-color: rgba(245, 158, 11, 0.55); }
+    .booth-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 66px;
+    }
+    .booth-badge {
+      background: #272e42;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      text-align: center;
+      width: 100%;
+      line-height: 1.15;
+    }
+    .card.priority .booth-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #111827;
+    }
+    .check-btn {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      cursor: pointer;
+    }
+    .check-btn:active { transform: scale(0.96); }
+    .info-col { flex: 1; min-width: 0; }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 5px;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .tag-ip { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
+    .tag-free { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tag-buy { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .tag-xhs { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+    .item-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      margin: 0 0 4px;
+      word-break: break-word;
+    }
+    .item-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin: 0 0 6px;
+    }
+    .item-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .item-link {
+      font-size: 12px;
+      color: #60a5fa;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .done-drawer {
+      margin-top: 22px;
+      border-top: 1px dashed var(--card-border);
+      padding-top: 12px;
+    }
+    .done-toggle {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .card.done { opacity: 0.55; }
+    .card.done .item-title { text-decoration: line-through; }
+    .card.done .check-btn {
+      background: rgba(156, 163, 175, 0.18);
+      color: #d1d5db;
+    }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 14px;
+    }
+    .trip-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+    .trip-time {
+      font-size: 12px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .trip-head {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .trip-desc {
+      font-size: 13px;
+      color: #d1d5db;
+      line-height: 1.5;
+    }
+    .offline-tip {
+      font-size: 11.5px;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="top-row">
+      <h1>CP33 DAY2 逛展打卡</h1>
+      <div class="progress-pill" id="progressPill">0 / 0</div>
+    </div>
+    <div class="main-tabs">
+      <button class="main-tab active" data-tab="booths">🎯 摊位与无料</button>
+      <button class="main-tab" data-tab="trip">🚄 2天行程</button>
+    </div>
+    <div id="boothFilters">
+      <div class="filter-scroll" id="zoneChips"></div>
+      <div class="type-row">
+        <button class="type-btn active" data-type="all">全部</button>
+        <button class="type-btn" data-type="buy">⭐ 必冲画册/展品</button>
+        <button class="type-btn" data-type="free">🎁 免费无料</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="boothsView">
+    <div class="offline-tip">
+      💡 iPhone Safari 点底部「分享 → 添加到主屏幕」即可离线使用。领到/买到点一下「已领」立刻消失，误点可在底部「已完成」恢复。
+    </div>
+    <div id="activeList"></div>
+    <div class="done-drawer" id="doneDrawer">
+      <button class="done-toggle" id="doneToggle">
+        <span id="doneLabel">已完成 / 已隐藏 (0)</span>
+        <span id="doneArrow">展开 ▼</span>
+      </button>
+      <div id="doneList" class="hidden" style="margin-top:10px;"></div>
+    </div>
+  </main>
+
+  <main id="tripView" class="hidden">
+    <div class="section-title">📅 12/26（周六）杭州 → 上海下午逛展 → 饭局 & 住宿</div>
+    <div class="trip-card">
+      <div class="trip-time">10:45 – 11:05 · 高教路出发</div>
+      <div class="trip-head">去杭州西站（建议 11:25 到站）</div>
+      <div class="trip-desc">
+        • <b>打车</b>：11:00–11:05 叫车，15–20 分钟直达（约 ¥20–30）<br/>
+        • <b>地铁</b>：10:45–10:50 出门，3号线高教路 → 绿汀路换 19号线 → 火车西站（约 25–30 分钟）
+      </div>
+    </div>
+    <div class="trip-card">
+      <div class="trip-time">12:05 – 13:42 · 高铁 G1500</div>
+      <div class="trip-head">杭州西（检票口 9A）→ 上海虹桥</div>
+      <div class="trip-desc">二等座 03车 08A。到达虹桥后可先寄存大件行李。</div>
+    </div>
+    <div class="trip-card">
+      <div class="trip-time">14:00 – 16:00 · 10号线直达</div>
+      <div class="trip-head">南京东路：百联 ZX 创趣场 + 第一百货 C 馆</div>
+      <div class="trip-desc">虹桥火车站坐 10号线约 30–35 分钟直达南京东路。逛百联 ZX 创趣场（谷子店 / L6 Good Smile Cafe / 地狱少女快闪）+ 第一百货 C 馆（白色相簿2）。</div>
+    </div>
+    <div class="trip-card">
+      <div class="trip-time">16:00 – 18:00 · 10号线直达</div>
+      <div class="trip-head">⭐ 五角场合生汇：鸣潮 × 联想拯救者快闪</div>
+      <div class="trip-desc">南京东路继续坐 10号线约 20–25 分钟直达五角场。12/26–27 鸣潮线下主题快闪 & 门店，隔壁还有百联 ZX 造趣场。（若晚间饭局偏西，可反过来先去五角场再去南京东路）</div>
+    </div>
+    <div class="trip-card">
+      <div class="trip-time">18:00 后 · 饭局 → 回住宿</div>
+      <div class="trip-head">青浦区金泽镇 · 上海西岑单身公寓 C2</div>
+      <div class="trip-desc">紧邻 <b>17号线西岑站</b>。注意 17号线虹桥往西岑末班车约 22:30，超时直接打车。</div>
+    </div>
+
+    <div class="section-title">📅 12/27（周日）CP33 DAY2 → 返杭</div>
+    <div class="trip-card">
+      <div class="trip-time">上午 – 18:30 · 17号线直达</div>
+      <div class="trip-head">西岑站 → 国家会展中心（CP33 DAY2）</div>
+      <div class="trip-desc">进馆优先冲 <b>捌馆</b>：捌H（异世界情绪3画集+须佐）→ 捌F/G（鸣潮+崩3）→ 捌M/N/O（若叶睦4画册+少女乐队+神椿+初音）→ 捌X/壬（须佐之男），顺路去 <b>叁K34</b> 买异世界情绪 VOL.2 首发画集。</div>
+    </div>
+    <div class="trip-card">
+      <div class="trip-time">19:53 – 21:13 · 高铁 C3615</div>
+      <div class="trip-head">上海虹桥（检票口 27B）→ 杭州西</div>
+      <div class="trip-desc">国展到虹桥仅 1 站，建议 <b>18:30–18:45 离场</b>。二等座 04车 01F。</div>
+    </div>
+  </main>
+
+  <script>
+    const ZONES = [
+      { id: 'all', label: '全部路线' },
+      { id: '8H', label: '1. 捌H·神椿' },
+      { id: '8FG', label: '2. 捌F/G·鸣潮&崩3' },
+      { id: '8MNO', label: '3. 捌M/N/O·睦&乐队' },
+      { id: '8X', label: '4. 捌X/壬·须佐' },
+      { id: 'other', label: '5. 叁/肆/壹/贰/创' },
+      { id: 'walk', label: '6. 场内拍肩' }
+    ];
+
+    const ITEMS = [
+      // 1. 捌H
+      { id: '8h41-1', zone: '8H', booth: '捌H41', ip: '异世界情绪', type: 'buy', priority: true, title: '「Canby Live 2」44P 曲paro画集set', note: '鸡窝养殖场｜含画集+明信片3+光栅卡1+徽章1（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1705017.do' },
+      { id: '8h41-2', zone: '8H', booth: '捌H41', ip: '异世界情绪', type: 'buy', priority: true, title: '「RヰCORDO」48P 六周年同人画集', note: '鸡窝养殖场｜六周年企划合志，支持线上预约（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1575474.do' },
+      { id: '8h41-3', zone: '8H', booth: '捌H41', ip: '花谱×异世界情绪', type: 'buy', priority: true, title: '联合画集「容赦Mercy」', note: '鸡窝养殖场｜45位插画师联合画集 + 现场转盘抽奖（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1525235.do' },
+      { id: '8h40', zone: '8H', booth: '捌H40', ip: '异世界情绪', type: 'buy', priority: true, title: '异世界情绪/空爽画本（首位送签绘）', note: '什么神椿饭｜双日，每日首位购本赠签绘小卡（小红书已点赞）', xhs: true },
+      { id: '8h42', zone: '8H', booth: '捌H42', ip: '神椿/花谱', type: 'free', title: '神椿新无料 + 《大人不在的世界》余量', note: '未确认_Sora｜欢迎摊位免费领无料', xhs: true },
+      { id: '8h06', zone: '8H', booth: '捌H06', ip: '须佐之男', type: 'free', priority: true, title: '【须佐之男】无料吧唧（仅19个）', note: '北极兔棋牌室｜关注小红书 94141457516 可领，数量少建议早冲', url: 'https://www.allcpp.cn/d/1986915.do' },
+
+      // 2. 捌F / 捌G
+      { id: '8f43-1', zone: '8FG', booth: '捌F43', ip: '崩坏3', type: 'free', priority: true, title: '【CP33限定】Elysia 爱莉希雅无料本', note: '一摊双吃！爱莉希雅个人向免费无料本（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1858204.do' },
+      { id: '8f43-2', zone: '8FG', booth: '捌F43', ip: '鸣潮', type: 'free', title: '弗洛洛 新春拓画无料', note: '双日100张（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1961894.do' },
+      { id: '8g24-1', zone: '8FG', booth: '捌G24', ip: '鸣潮', type: 'buy', priority: true, title: '《【同班的你】呜呜同学录》36P全彩画册', note: '全女角色：今汐/千咲/卡提希娅/女漂/守岸人/弗洛洛（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1618741.do' },
+      { id: '8g24-2', zone: '8FG', booth: '捌G24', ip: '鸣潮', type: 'buy', title: '《拂晓之梦》鸣潮女角色画册', note: '爱弥斯/达妮娅/守岸人/弗洛洛/千咲（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1881865.do' },
+      { id: '8g09', zone: '8FG', booth: '捌G09', ip: '鸣潮', type: 'buy', title: '真理Mari·鸣潮个人作品集（CP33首发）', note: '守岸人/爱弥斯/达妮娅（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1902190.do' },
+      { id: '8g19', zone: '8FG', booth: '捌G19', ip: '鸣潮', type: 'free', title: '弗洛洛触感银明信片无料', note: '无领取条件，每人限1（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1975382.do' },
+      { id: '8g28', zone: '8FG', booth: '捌G28', ip: '鸣潮', type: 'free', title: 'CP33·鸣潮街道无料（打卡/集章）', note: '展板打卡带tag领爱弥斯明信片，集章领钥匙链（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1991738.do' },
+      { id: '8g04', zone: '8FG', booth: '捌G04', ip: '邦多利', type: 'free', title: '无料｜米线+邦邦卡片', note: '关注/游戏界面等任意满足其一即可（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1989904.do' },
+
+      // 3. 捌M / 捌N / 捌O / 捌Q / 捌甲
+      { id: '8n18', zone: '8MNO', booth: '捌N18', ip: '若叶睦', type: 'buy', priority: true, title: '新刊《Blossom》B5 40+P 睦祥插图本', note: '早樱甜品铺｜含单人，双日备量，同摊另有《花映浮光》（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1747133.do' },
+      { id: '8n20', zone: '8MNO', booth: '捌N20', ip: '若叶睦', type: 'buy', priority: true, title: '若叶睦个人本《花香无意义。》A5 16P', note: '月之森种植园｜收录《萨姆沙》《寄生虫》手书（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1369901.do' },
+      { id: '8n38', zone: '8MNO', booth: '捌N38-39', ip: '若叶睦', type: 'buy', priority: true, title: '若叶睦《ssami》A5 35P 图集', note: '咕雨工造（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1484957.do' },
+      { id: '8m42', zone: '8MNO', booth: '捌M42', ip: '若叶睦', type: 'buy', priority: true, title: '《人偶的宝物》24P Mortis/睦绘本风', note: '送报公司｜15×15cm（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1709860.do' },
+      { id: '8n14', zone: '8MNO', booth: '捌N14', ip: '神椿', type: 'free', priority: true, title: '御莉姬无料明信片 + QQ群神椿余量', note: '一辈子乐队签到处 / MeeiME｜200+张直领 + 星界ufo书签余量', url: 'https://www.allcpp.cn/d/1627434.do' },
+      { id: '8n01', zone: '8MNO', booth: '捌N01', ip: '初音未来', type: 'free', title: '混合可可 初音未来 无料本', note: '关注微博/小红书/推特领取（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1970949.do' },
+      { id: '8m04', zone: '8MNO', booth: '捌M04', ip: '邦多利', type: 'free', title: '无料—白日电车明信片', note: '鹅鹅杂货铺｜200张到摊直领（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1975743.do' },
+      { id: '8m12', zone: '8MNO', booth: '捌M12', ip: 'GBC', type: 'free', title: '仁桃/GBC 大量无料 & 小活动', note: '无续集/ROS.｜欢迎直接到摊位参与领取（小红书已点赞）', xhs: true },
+      { id: '8m38', zone: '8MNO', booth: '捌M38', ip: '少女歌剧', type: 'free', title: '无料方卡 + 合志前瞻无料海报', note: '可以直接拿（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1798203.do' },
+      { id: '8m44', zone: '8MNO', booth: '捌M44', ip: '若叶睦/素睦', type: 'free', title: '素睦大量无料直接拿', note: '缘霜｜双日，欢迎直接拿无料（小红书已点赞）', xhs: true },
+      { id: '8n21', zone: '8MNO', booth: '捌N21', ip: '若叶睦/海睦', type: 'free', title: '海睦无料卡片', note: '已加CPP心愿单', url: 'https://www.allcpp.cn/d/1661125.do' },
+      { id: '8n28', zone: '8MNO', booth: '捌N28', ip: '少女歌剧', type: 'free', title: '花叶组明信片无料', note: '无领取条件，限1（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1722171.do' },
+      { id: '8n40', zone: '8MNO', booth: '捌N40', ip: '孤独摇滚', type: 'free', title: '波奇酱的垃圾桶：红包无料 + 波喜多色纸', note: '双日｜对暗号领红包无料（小红书已点赞）；色纸为满赠', url: 'https://www.allcpp.cn/d/1783834.do' },
+      { id: '8n53', zone: '8MNO', booth: '捌N53', ip: '崩坏3', type: 'free', title: '无料明信片-大鸭鸭打方向盘', note: '布洛妮娅/希儿（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1534428.do' },
+      { id: '8o07', zone: '8MNO', booth: '捌O07', ip: '崩坏3', type: 'free', title: 'CP33 琪亚娜小卡无料', note: '到摊即领（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1979164.do' },
+      { id: '8q48', zone: '8MNO', booth: '捌Q48', ip: 'GBC', type: 'free', title: 'GBC 宣图折页免费任拿', note: '羟 基｜摊位免费任拿', xhs: true },
+      { id: '8n05', zone: '8MNO', booth: '捌N05/07', ip: '魔法少女小圆', type: 'free', title: '魔圆无料明信片 / 封口贴 / 五色明信片', note: '顺路看一眼领取条件', url: 'https://www.allcpp.cn/d/1952600.do' },
+
+      // 4. 捌X / 捌壬
+      { id: '8x52', zone: '8X', booth: '捌X52', ip: '须佐之男', type: 'buy', priority: true, title: '《惊世先生》A5 19P 单人彩图集 + 无料小卡', note: '鱼叉大法师联盟 / Neo_Neko｜双日，画集余量少早去！小卡关注/互动可领', url: 'https://www.allcpp.cn/d/1384122.do' },
+      { id: '8x60', zone: '8X', booth: '捌X60-61', ip: '须佐之男', type: 'free', title: '沧海雷鸣 / 须右连摊无料', note: '双日，现场发放无料 + 520见习爱神周边', xhs: true },
+      { id: '8x65', zone: '8X', booth: '捌X65', ip: '须佐之男', type: 'free', title: '月须小梗图无料卡片', note: '从没觉得斗技开心过｜到摊对月须说祝福即可任意领（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1775617.do' },
+      { id: '8ren51-1', zone: '8X', booth: '捌壬51-53', ip: '须佐之男', type: 'buy', priority: true, title: '荒须 A5 局部触感银色纸', note: '有出息（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/989845.do' },
+      { id: '8ren51-2', zone: '8X', booth: '捌壬51-53', ip: '须佐之男', type: 'buy', title: '《思人》B5 100P+ 杂图集', note: '有出息（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/523299.do' },
+
+      // 5. 其他馆
+      { id: '3k34', zone: 'other', booth: '叁K34', ip: '异世界情绪', type: 'buy', priority: true, title: '异世界情绪 VOL.2 个人画集现场首发', note: '双日！小红书情报，逛完捌馆强烈建议顺路冲叁馆', xhs: true },
+      { id: '4l18', zone: 'other', booth: '肆L18', ip: '须佐之男', type: 'free', title: '须佐之男 & 黄金猫无料色纸', note: '我就爱吃这口骨科｜可与配套黄金猫贴纸一起领（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1944802.do' },
+      { id: '4w23', zone: 'other', booth: '肆W23', ip: '东方Project', type: 'free', title: '锦上京三人组方卡 + 蓬莱像素方卡', note: '认出角色即可领取（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1570553.do' },
+      { id: '1q58', zone: 'other', booth: '壹Q58', ip: '若叶睦', type: 'free', title: '【Mujica】若叶睦 生日柄方卡无料', note: '三叠纪茶餐厅｜剧场版应援场剩余无料（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1930609.do' },
+      { id: '1g46', zone: 'other', booth: '壹G46', ip: '崩坏3', type: 'free', title: '德丽莎单人无料本', note: '已加CPP心愿单', url: 'https://www.allcpp.cn/d/1362591.do' },
+      { id: '2t08', zone: 'other', booth: '贰T08', ip: '邦多利', type: 'free', title: '爱素圣诞无料明信片', note: '无领取条件（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1988682.do' },
+      { id: '2w27', zone: 'other', booth: '贰W27', ip: '葬送的芙莉莲', type: 'free', title: '辛芙花滑明信片无料', note: '关注小红书领取', url: 'https://www.allcpp.cn/d/1924478.do' },
+      { id: 'c152', zone: 'other', booth: '创152', ip: 'MyGO!!!!!', type: 'free', title: '爱祥方卡（自由领）+ 鸟类图鉴无料本', note: '爱祥方卡自由领；鸟类图鉴为消费可领（已加CPP心愿单）', url: 'https://www.allcpp.cn/d/1972449.do' },
+
+      // 6. 场内拍肩
+      { id: 'w-1', zone: 'walk', booth: 'D2 拍肩', ip: '鸣潮+邦多利', type: 'free', title: '鸣潮明信片/电化铝 + 邦多利方卡', note: '特征：罗森珂莱塔娃痛包｜拍肩随便拿（小红书已点赞）', xhs: true },
+      { id: 'w-2', zone: 'walk', booth: 'D2 拍肩', ip: '鸣潮 爱弥斯', type: 'free', title: '爱弥斯 2+2 亚克力决策币', note: '特征：祖传痛包｜伸手即可', xhs: true },
+      { id: 'w-3', zone: 'walk', booth: 'D2 拍肩', ip: '少女乐队', type: 'free', title: '孤独摇滚/MyGO/GBC 无料（含透卡）', note: 'D2 场内伸手大欢迎（小红书已点赞）', xhs: true },
+      { id: 'w-4', zone: 'walk', booth: '双日 拍肩', ip: '结束乐队', type: 'free', title: '58mm 徽章 & 空红包无料', note: '单个徽章及空红包可伸手领（小红书已点赞）', xhs: true },
+      { id: 'w-5', zone: 'walk', booth: 'D2 游走', ip: '须佐之男', type: 'free', title: '须佐之男方卡 & 胶片无料', note: '场内游走/小红书私信约，欢迎伸手', xhs: true },
+      { id: 'w-6', zone: 'walk', booth: 'CP33 场内', ip: '若叶睦', type: 'free', title: '睦子米对错牌 & 祥睦烫色无料', note: '小红书「赞过」直接看穿搭和领取细节', xhs: true }
+    ];
+
+    const STORAGE_KEY = 'cp33_day2_done_v1';
+    let doneSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let activeZone = 'all';
+    let activeType = 'all';
+    let doneOpen = false;
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet]));
+    }
+
+    function toggleItem(id) {
+      if (doneSet.has(id)) doneSet.delete(id);
+      else doneSet.add(id);
+      save();
+      render();
+    }
+
+    function renderChips() {
+      const box = document.getElementById('zoneChips');
+      box.innerHTML = ZONES.map(z => {
+        const left = ITEMS.filter(i => (z.id === 'all' || i.zone === z.id) && !doneSet.has(i.id)).length;
+        return `<button class="chip ${activeZone === z.id ? 'active' : ''}" data-zone="${z.id}">${z.label} (${left})</button>`;
+      }).join('');
+      box.querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => { activeZone = btn.dataset.zone; render(); };
+      });
+    }
+
+    function cardHTML(item, isDone) {
+      return `
+        <div class="card ${item.priority && !isDone ? 'priority' : ''} ${isDone ? 'done' : ''}">
+          <div class="booth-col">
+            <div class="booth-badge">${item.booth}</div>
+            <button class="check-btn" onclick="toggleItem('${item.id}')">${isDone ? '恢复' : '✓ 已领'}</button>
+          </div>
+          <div class="info-col">
+            <div class="tags">
+              <span class="tag tag-ip">${item.ip}</span>
+              ${item.type === 'buy'
+                ? '<span class="tag tag-buy">⭐ 精选展品</span>'
+                : '<span class="tag tag-free">🎁 免费无料</span>'}
+              ${item.xhs ? '<span class="tag tag-xhs">小红书线索</span>' : ''}
+            </div>
+            <div class="item-title">${item.title}</div>
+            <div class="item-note">${item.note}</div>
+            ${item.url ? `<div class="item-links"><a class="item-link" href="${item.url}" target="_blank" rel="noopener">打开 CPP 原页 ↗</a></div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderChips();
+      document.getElementById('progressPill').textContent = `已收 ${doneSet.size} / ${ITEMS.length}`;
+
+      const filtered = ITEMS.filter(i =>
+        (activeZone === 'all' || i.zone === activeZone) &&
+        (activeType === 'all' || i.type === activeType)
+      );
+      const todo = filtered.filter(i => !doneSet.has(i.id));
+      const done = filtered.filter(i => doneSet.has(i.id));
+
+      const activeBox = document.getElementById('activeList');
+      activeBox.innerHTML = todo.length
+        ? todo.map(i => cardHTML(i, false)).join('')
+        : '<div class="empty">🎉 当前分区已全部打卡完成！</div>';
+
+      document.getElementById('doneLabel').textContent = `已完成 / 已隐藏 (${done.length})`;
+      document.getElementById('doneArrow').textContent = doneOpen ? '收起 ▲' : '展开 ▼';
+      const doneBox = document.getElementById('doneList');
+      doneBox.classList.toggle('hidden', !doneOpen);
+      doneBox.innerHTML = done.length
+        ? done.map(i => cardHTML(i, true)).join('')
+        : '<div class="empty" style="padding:14px;">暂无已完成项</div>';
+    }
+
+    document.querySelectorAll('.main-tab').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.main-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const isBooths = btn.dataset.tab === 'booths';
+        document.getElementById('boothsView').classList.toggle('hidden', !isBooths);
+        document.getElementById('boothFilters').classList.toggle('hidden', !isBooths);
+        document.getElementById('tripView').classList.toggle('hidden', isBooths);
+      };
+    });
+
+    document.querySelectorAll('.type-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeType = btn.dataset.type;
+        render();
+      };
+    });
+
+    document.getElementById('doneToggle').onclick = () => {
+      doneOpen = !doneOpen;
+      render();
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    render();
+  </script>
+</body>
+</html>
