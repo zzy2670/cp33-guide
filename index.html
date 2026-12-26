@@ -38,23 +38,23 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(15, 17, 23, 0.94);
+      background: rgba(15, 17, 23, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--card-border);
-      padding: 10px 12px 10px;
+      padding: 8px 10px 7px;
     }
     .top-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    h1 { margin: 0; font-size: 17px; font-weight: 800; }
+    h1 { margin: 0; font-size: 16px; font-weight: 800; }
     .progress-pill {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: #a5b4fc;
@@ -62,16 +62,16 @@
     .main-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 6px;
     }
     .main-tab {
       border: 1px solid var(--card-border);
       background: var(--card);
       color: var(--muted);
-      padding: 8px;
-      border-radius: 10px;
-      font-size: 14px;
+      padding: 6px;
+      border-radius: 8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -122,26 +122,57 @@
       background: var(--accent-soft);
       color: #c7d2fe;
     }
-    main { padding: 10px 12px; max-width: 640px; margin: 0 auto; }
+    main { padding: 8px 10px; max-width: 640px; margin: 0 auto; }
     .card {
       background: var(--card);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
     }
     .card.priority { border-color: rgba(245, 158, 11, 0.55); }
+    .thumb-wrap {
+      flex: 0 0 74px;
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .thumb-wrap::-webkit-scrollbar { display: none; }
+    .thumb-wrap img {
+      flex: 0 0 74px;
+      width: 74px;
+      height: 96px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #2d3548;
+      scroll-snap-align: start;
+      background: #11141d;
+      cursor: zoom-in;
+    }
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
     .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 4px;
     }
     .head-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: wrap;
       min-width: 0;
     }
@@ -149,9 +180,9 @@
       background: #272e42;
       color: #fff;
       font-weight: 800;
-      font-size: 13px;
-      padding: 4px 9px;
-      border-radius: 8px;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 6px;
       white-space: nowrap;
     }
     .card.priority .booth-badge {
@@ -159,10 +190,10 @@
       color: #111827;
     }
     .tag {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 2px 5px;
+      border-radius: 5px;
       white-space: nowrap;
     }
     .tag-ip { background: rgba(99, 102, 241, 0.2); color: #c7d2fe; }
@@ -172,9 +203,9 @@
     .check-btn {
       flex-shrink: 0;
       border: none;
-      border-radius: 9px;
-      padding: 6px 12px;
-      font-size: 12.5px;
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       font-weight: 700;
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
@@ -182,41 +213,26 @@
     }
     .check-btn:active { transform: scale(0.95); }
     .item-title {
-      font-size: 15px;
+      font-size: 13.5px;
       font-weight: 700;
-      line-height: 1.35;
-      margin: 0 0 5px;
+      line-height: 1.3;
+      margin: 0 0 3px;
       word-break: break-word;
     }
     .item-note {
-      font-size: 12.5px;
+      font-size: 11.5px;
       color: var(--muted);
-      line-height: 1.45;
-      margin: 0 0 8px;
+      line-height: 1.35;
+      margin: 0;
     }
-    .gallery {
+    .card-foot {
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      padding-bottom: 4px;
-      margin-bottom: 6px;
-    }
-    .gallery::-webkit-scrollbar { height: 3px; }
-    .gallery img {
-      flex: 0 0 auto;
-      height: 150px;
-      max-width: 78vw;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid #2d3548;
-      scroll-snap-align: start;
-      background: #11141d;
-      cursor: zoom-in;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
     }
     .item-link {
-      font-size: 12px;
+      font-size: 11px;
       color: #60a5fa;
       text-decoration: none;
       font-weight: 600;
@@ -404,9 +420,14 @@
       <div class="trip-desc">打车 11:00 出发（15-20分）；地铁 10:45 出发（3号线→绿汀路换19号线）。G1500 12:05发车，检票口 9A，03车08A。</div>
     </div>
     <div class="trip-card">
-      <div class="trip-time">12/26 · 14:00–18:00</div>
-      <div class="trip-head">10号线直达：南京东路 + 五角场鸣潮快闪</div>
-      <div class="trip-desc">百联 ZX 创趣场 + 第一百货 C 馆 → 五角场合生汇（鸣潮×联想拯救者 12/26-27 快闪）+ 百联 ZX 造趣场。</div>
+      <div class="trip-time">12/26 · 14:00–18:00 · 10号线一条龙</div>
+      <div class="trip-head">南京东路/人民广场（异世界情绪3大展柜）→ 五角场鸣潮快闪</div>
+      <div class="trip-desc">
+        • <b>百联 ZX 创趣场</b> → <b>第一百货 C 馆 4F 雪鱼町</b>（神椿展柜）<br/>
+        • ⭐ <b>新世界城 4F A11 万番屋</b>（异世界情绪圣地，2个专属展柜）<br/>
+        • ⭐ <b>华盛街 B1 BW139 深睡羊</b>（南京西路19-169号，神椿专柜+Anima海报）<br/>
+        • 10号线直达 <b>五角场合生汇</b>（鸣潮×联想拯救者 12/26-27 快闪）+ 百联 ZX 造趣场
+      </div>
     </div>
     <div class="trip-card">
       <div class="trip-time">12/26 晚 & 12/27 全天</div>
@@ -461,26 +482,27 @@
     }
 
     function cardHTML(item, isDone) {
-      const gallery = (item.imgs && item.imgs.length)
-        ? `<div class="gallery">${item.imgs.map(u => `<img src="${u}" loading="lazy" referrerpolicy="no-referrer" onclick="zoomImg('${u}')" alt="${item.title}"/>`).join('')}</div>`
+      const thumb = (item.imgs && item.imgs.length)
+        ? `<div class="thumb-wrap">${item.imgs.map(u => `<img src="${u}" loading="lazy" referrerpolicy="no-referrer" onclick="zoomImg('${u}')" alt="${item.title}"/>`).join('')}</div>`
         : '';
       return `
         <div class="card ${item.priority && !isDone ? 'priority' : ''} ${isDone ? 'done' : ''}">
-          <div class="card-head">
-            <div class="head-left">
-              <span class="booth-badge">${item.booth}</span>
-              <span class="tag tag-ip">${item.ip}</span>
-              ${item.type === 'buy'
-                ? '<span class="tag tag-buy">⭐ 画册/展品</span>'
-                : '<span class="tag tag-free">🎁 免费无料</span>'}
-              ${item.xhs ? '<span class="tag tag-xhs">小红书</span>' : ''}
+          ${thumb}
+          <div class="card-body">
+            <div>
+              <div class="card-head">
+                <div class="head-left">
+                  <span class="booth-badge">${item.booth}</span>
+                  <span class="tag tag-ip">${item.ip}</span>
+                  ${item.type === 'buy' ? '<span class="tag tag-buy">⭐画册</span>' : '<span class="tag tag-free">🎁无料</span>'}
+                </div>
+                <button class="check-btn" onclick="toggleItem('${item.id}')">${isDone ? '恢复' : '✓已领'}</button>
+              </div>
+              <div class="item-title">${item.title}</div>
+              <div class="item-note">${item.note}</div>
             </div>
-            <button class="check-btn" onclick="toggleItem('${item.id}')">${isDone ? '恢复' : '✓ 已领'}</button>
+            ${item.url ? `<div class="card-foot"><a class="item-link" href="${item.url}" target="_blank" rel="noopener">CPP原页 ↗</a>${item.imgs && item.imgs.length > 1 ? `<span style="font-size:10.5px;color:#9ca3af;">← 左图可横滑(${item.imgs.length}张)</span>` : ''}</div>` : ''}
           </div>
-          <div class="item-title">${item.title}</div>
-          <div class="item-note">${item.note}</div>
-          ${gallery}
-          ${item.url ? `<a class="item-link" href="${item.url}" target="_blank" rel="noopener">打开 CPP 原页 ↗</a>` : ''}
         </div>
       `;
     }
