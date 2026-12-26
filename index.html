@@ -622,6 +622,11 @@
       save();
       render();
     }
+    function restoreOne(id) {
+      delSet.delete(id);
+      save();
+      render();
+    }
     function restoreDeleted() {
       delSet.clear();
       save();
@@ -718,12 +723,28 @@
       document.getElementById('doneArrow').textContent = doneOpen ? '收起 ▲' : '展开 ▼';
       const doneBox = document.getElementById('doneList');
       doneBox.classList.toggle('hidden', !doneOpen);
-      const restoreBtn = delSet.size
-        ? `<button class="done-toggle" style="margin-top:8px;justify-content:center;color:#f87171;" onclick="restoreDeleted()">恢复全部已删除项 (${delSet.size})</button>`
+      const deletedItems = ITEMS.filter(i => delSet.has(i.id));
+      const deletedHTML = deletedItems.length
+        ? `<div style="margin-top:12px;font-size:12px;font-weight:700;color:#dc2626;margin-bottom:6px;">🗑️ 已删除 (${deletedItems.length}) — 可单独恢复</div>`
+          + deletedItems.map(i => `
+              <div class="card done" style="opacity:0.65;">
+                <div class="card-body">
+                  <div class="card-head">
+                    <div class="head-left">
+                      <span class="booth-badge">${i.booth}</span>
+                      <span class="tag tag-ip">${i.ip}</span>
+                    </div>
+                    <button class="check-btn" onclick="restoreOne('${i.id}')">恢复</button>
+                  </div>
+                  <div class="item-title" style="text-decoration:none;">${i.title}</div>
+                </div>
+              </div>
+            `).join('')
+          + `<button class="done-toggle" style="margin-top:6px;justify-content:center;color:#dc2626;" onclick="restoreDeleted()">一键恢复全部已删除项 (${deletedItems.length})</button>`
         : '';
       doneBox.innerHTML = (done.length
         ? done.map(i => cardHTML(i, true)).join('')
-        : '<div class="empty" style="padding:14px;">暂无已完成项</div>') + restoreBtn;
+        : '<div class="empty" style="padding:10px;">暂无已完成项</div>') + deletedHTML;
     }
 
     document.querySelectorAll('.main-tab').forEach(btn => {
