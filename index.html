@@ -166,14 +166,15 @@
     }
     .multi-strip::-webkit-scrollbar { display: none; }
     .multi-strip img {
-      flex: 0 0 auto;
+      flex: 0 0 118px;
+      width: 118px;
+      min-width: 118px;
       height: 118px;
-      width: auto;
-      max-width: 65vw;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid #d1d5db;
       scroll-snap-align: start;
+      background: #e5e7eb;
       cursor: zoom-in;
     }
     .card.multi { flex-direction: column; gap: 0; }
@@ -693,7 +694,7 @@
         ? `<div class="thumb-wrap"><img src="${item.imgs[0]}" loading="lazy" referrerpolicy="no-referrer" onclick="zoomImg('${item.imgs[0]}')" alt="${item.title}"/></div>`
         : '';
       const multiStrip = isMulti
-        ? `<div class="multi-strip">${item.imgs.map(u => `<img src="${u}" loading="lazy" referrerpolicy="no-referrer" onclick="zoomImg('${u}')" alt="${item.title}"/>`).join('')}</div>`
+        ? `<div class="multi-strip">${item.imgs.map(u => `<img src="${u}" referrerpolicy="no-referrer" onclick="zoomImg('${u}')" alt="${item.title}"/>`).join('')}</div>`
         : '';
       return `
         <div class="card ${isMulti ? 'multi' : ''} ${item.priority && !isDone ? 'priority' : ''} ${isDone ? 'done' : ''}">
