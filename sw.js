@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cp33-guide-v7';
+const CACHE_NAME = 'cp33-guide-v8';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (e) => {
